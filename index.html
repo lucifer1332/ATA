@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>آتا ATA — فروشگاه</title>
+<link rel="icon" href="logo.png" type="image/png">
+<style>
+  :root{
+    --bg: #fff6f9;
+    --card: #ffffff;
+    --text: #0b0b0b;
+    --muted: #6b7280;
+    --accent: #ff95b6;
+    --success: #16a34a;
+    --danger: #ef4444;
+    --font-size:16px;
+  }
+  [data-theme="dark"]{ --bg:#0b0b0d; --card:#0f1112; --text:#f3f4f6; --muted:#9aa8bf; --accent:#ff85b0;}
+  [data-theme="white"]{ --bg:#ffffff; --card:#ffffff; --text:#111827; --muted:#6b7280; --accent:#ff69b4; }
+
+  html,body{height:100%;margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Noto Sans',Tahoma; background:var(--bg); color:var(--text); font-size:var(--font-size);}
+  header{height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;background:var(--card);box-shadow:0 4px 12px rgba(2,6,23,0.06)}
+  .brand{display:flex;align-items:center;gap:12px}
+  .logo{width:44px;height:44px;border-radius:10px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+  .logo img{width:100%;height:100%;object-fit:cover;display:block}
+  .hamburger{position:relative;left:8px;padding:8px;border-radius:8px;cursor:pointer}
+  main{max-width:1150px;margin:22px auto;padding:12px}
+  .toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+  .search{flex:1;min-width:160px;padding:8px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);background:transparent}
+  .btn{padding:8px 12px;border-radius:10px;border:0;background:var(--accent);color:white;cursor:pointer}
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+  .card{background:var(--card);padding:10px;border-radius:12px;display:flex;flex-direction:column;gap:8px;box-shadow:0 6px 18px rgba(2,6,23,0.04)}
+  .thumb{width:100%;height:128px;border-radius:8px;object-fit:cover}
+  .title{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .desc{color:var(--muted);font-size:13px;height:36px;overflow:hidden}
+  .price-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .old-price{text-decoration:line-through;color:var(--muted);font-size:13px}
+  .new-price{font-weight:800;color:var(--success)}
+  .discount-badge{background:var(--success);color:white;padding:4px 6px;border-radius:8px;font-size:12px}
+  /* floating panel */
+  .panel-toggle{position:fixed;top:14px;left:14px;z-index:1200}
+  .side-panel{position:fixed;top:0;left:0;height:100vh;width:340px;max-width:92%;transform:translateX(-100%);transition:transform .28s ease;z-index:1300;background:var(--card);box-shadow:2px 0 30px rgba(2,6,23,0.2);padding:18px;overflow:auto}
+  .side-panel.open{transform:translateX(0)}
+  .side-panel .close-x{position:absolute;top:8px;right:8px;background:transparent;border:0;font-size:20px;cursor:pointer}
+  .panel-section{margin-bottom:14px;border-radius:10px;padding:12px;background:rgba(0,0,0,0.02)}
+  .small{font-size:13px;color:var(--muted)}
+  .user-info{display:flex;gap:10px;align-items:center}
+  .avatar{width:56px;height:56px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#b33aa6);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+  .cart-list{max-height:180px;overflow:auto;margin-bottom:8px}
+  .cart-item{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px dashed rgba(0,0,0,0.04)}
+  .green-pay{width:100%;padding:10px;border-radius:10px;border:0;background:var(--success);color:white;font-weight:700;cursor:pointer;margin-top:8px}
+  /* product detail modal */
+  .modal-back{position:fixed;inset:0;background:rgba(0,0,0,0.5);display:none;align-items:center;justify-content:center;z-index:1500}
+  .modal-back.open{display:flex}
+  .modal{width:90%;max-width:900px;background:var(--card);border-radius:12px;padding:18px;box-shadow:0 10px 40px rgba(2,6,23,0.4);max-height:90vh;overflow:auto;position:relative}
+  .modal .close-x{position:absolute;top:10px;left:10px;background:transparent;border:0;font-size:22px;cursor:pointer}
+  /* full-screen login */
+  .login-full{position:fixed;inset:0;background:var(--card);z-index:1600;display:none;align-items:center;justify-content:center}
+  .login-full.open{display:flex}
+  .login-box{width:100%;max-width:420px;padding:18px;border-radius:12px;box-shadow:0 10px 30px rgba(2,6,23,0.2)}
+  /* responsive */
+  @media (max-width:900px){ .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))} .side-panel{width:88vw} }
+
+  /* tiny form styles */
+  input,select,textarea{width:100%;padding:8px;border-radius:8px;border:1px solid rgba(0,0,0,0.06);background:transparent;margin-top:6px}
+  label{font-size:13px;color:var(--muted)}
+  .row{display:flex;gap:8px}
+  .row .col{flex:1}
+  .inventory-item{display:flex;align-items:center;gap:8px;padding:8px;border-radius:8px;background:rgba(0,0,0,0.02);margin-bottom:8px}
+  .inventory-item img{width:56px;height:44px;object-fit:cover;border-radius:6px}
+  .link-btn{background:transparent;border:1px solid rgba(0,0,0,0.06);padding:6px 8px;border-radius:8px;cursor:pointer}
+</style>
+</head>
+<body>
+  <div class="panel-toggle">
+    <div class="hamburger" id="hamb" title="پنل کاربری">
+      <svg width="28" height="28" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+
+  <div class="side-panel" id="sidePanel" aria-hidden="true">
+    <button class="close-x" id="closePanel">✕</button>
+
+    <!-- USER INFO -->
+    <div class="panel-section" id="userSection">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div class="user-info">
+          <div class="avatar" id="avatar">A</div>
+          <div>
+            <div id="userName" style="font-weight:700">وارد نشده</div>
+            <div id="userType" class="small">نوع حساب: مهمان</div>
+          </div>
+        </div>
+        <div style="text-align:left">
+          <div class="small">شارژ:</div>
+          <div id="userBalance" style="font-weight:800">0 تومان</div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px">
+        <div class="small">سبد خرید</div>
+        <div class="cart-list" id="panelCart"></div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <button class="link-btn" id="openLoginBtn">ورود / ثبت‌نام</button>
+          <button class="link-btn" id="logoutBtn">خروج</button>
+        </div>
+        <div style="margin-top:8px;display:flex;gap:8px;align-items:center">
+          <div style="flex:1"><strong>جمع کل: </strong><span id="cartTotal">0</span></div>
+        </div>
+        <label style="margin-top:8px">مقدار نهایی (در صورت نیاز ویرایش کن)</label>
+        <input id="manualTotal" placeholder="مبلغ نهایی (تومان)">
+        <button class="green-pay" id="payBtn">پرداخت</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="panel-section" id="settingsSection">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <div style="font-weight:700" id="settingsTitle">تنظیمات</div>
+        <div class="small" id="langLabel">فارسی</div>
+      </div>
+
+      <label>تم</label>
+      <select id="themeSelect">
+        <option value="pink">صورتی</option>
+        <option value="white">سفید</option>
+        <option value="dark">تاریک</option>
+      </select>
+
+      <label style="margin-top:8px">اندازه فونت</label>
+      <select id="fontSizeSelect">
+        <option value="14px">کوچک</option>
+        <option value="16px" selected>معمولی</option>
+        <option value="18px">بزرگ</option>
+      </select>
+
+      <label style="margin-top:8px">زبان</label>
+      <select id="langSelect">
+        <option value="fa">فارسی</option>
+        <option value="en">English</option>
+      </select>
+    </div>
+
+    <!-- SELLER / INVENTORY -->
+    <div class="panel-section" id="sellerSection">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div style="font-weight:700" id="sellerTitle">فروشنده</div>
+        <div class="small" id="sellerCount">محصول: 0</div>
+      </div>
+
+      <div id="inventoryList" style="margin-top:8px"></div>
+
+      <div style="margin-top:8px">
+        <button class="link-btn" id="openAddProduct">افزودن کالا</button>
+      </div>
+    </div>
+
+    <div id="panelDynamic" style="margin-top:12px"></div>
+  </div>
+
+  <!-- product detail modal -->
+  <div class="modal-back" id="modalBack">
+    <div class="modal" role="dialog" aria-modal="true" id="productModal">
+      <button class="close-x" id="closeModal">✕</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+
+  <!-- full screen login -->
+  <div class="login-full" id="loginFull">
+    <div class="login-box">
+      <div style="font-weight:800;margin-bottom:8px" id="loginTitle">ورود / ثبت‌نام</div>
+      <label>نوع حساب</label>
+      <select id="regType"><option value="buyer">خریدار</option><option value="seller">فروشنده</option></select>
+      <label>شماره تلفن</label>
+      <input id="regPhone" placeholder="مثال: 0912xxxxxxx">
+      <label>رمز عبور</label>
+      <input id="regPass" type="password" placeholder="حداقل 8 کاراکتر، حرف بزرگ، حرف کوچک و عدد">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" id="regSubmit">ثبت / ورود</button>
+        <button class="link-btn" id="regCancel">انصراف</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="brand">
+      <div class="logo"><img src="logo.png" alt="ATA logo"></div>
+      <div>
+        <div style="font-weight:800">آتا ATA</div>
+        <div class="small">فروشگاه آنلاین شما</div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;align-items:center">
+      <input id="searchInput" class="search" placeholder="جستجو...">
+      <button class="btn" id="addDemoProduct">افزودن نمونه</button>
+    </div>
+  </header>
+
+  <main>
+    <div style="max-width:1150px;margin:18px auto">
+      <div class="grid" id="productGrid"></div>
+    </div>
+  </main>
+
+<script>
+/* داده‌ها در localStorage */
+const DB = {
+  users: JSON.parse(localStorage.getItem('ata_users')||'[]'),
+  products: JSON.parse(localStorage.getItem('ata_products')||'[]'),
+  orders: JSON.parse(localStorage.getItem('ata_orders')||'[]'),
+  settings: JSON.parse(localStorage.getItem('ata_settings')||'{}')
+};
+function saveDB(){ localStorage.setItem('ata_users', JSON.stringify(DB.users)); localStorage.setItem('ata_products', JSON.stringify(DB.products)); localStorage.setItem('ata_orders', JSON.stringify(DB.orders)); localStorage.setItem('ata_settings', JSON.stringify(DB.settings)); }
+
+/* نمونه اولیه */
+if(DB.products.length===0){
+  DB.products = [
+    {id:1,name:'پیراهن ساده',desc:'پیراهن کتان زنانه',price:120000,oldPrice:150000,discountPercent:20,colors:['صورتی','مشکی'],material:'کتان',stock:12,shipTime:'2-4 روز',shipType:'پیشتاز',img:'https://via.placeholder.com/800x600?text=پیراهن',seller:'admin'},
+    {id:2,name:'کفش اسپرت',desc:'کفش راحتی',price:300000,oldPrice:null,discountPercent:0,colors:['سفید','مشکی'],material:'چرم مصنوعی',stock:5,shipTime:'3-7 روز',shipType:'عادی',img:'https://via.placeholder.com/800x600?text=کفش',seller:'admin'}
+  ];
+  saveDB();
+}
+
+let currentUser = JSON.parse(localStorage.getItem('ata_currentUser')||'null');
+let cart = JSON.parse(localStorage.getItem('ata_cart')||'[]');
+
+/* المنت‌ها */
+const sidePanel = document.getElementById('sidePanel');
+const hamb = document.getElementById('hamb');
+const closePanel = document.getElementById('closePanel');
+const productGrid = document.getElementById('productGrid');
+const panelCart = document.getElementById('panelCart');
+const userNameEl = document.getElementById('userName');
+const userTypeEl = document.getElementById('userType');
+const userBalanceEl = document.getElementById('userBalance');
+const avatarEl = document.getElementById('avatar');
+const openLoginBtn = document.getElementById('openLoginBtn');
+const logoutBtn = document.getElementById('logoutBtn');
+const payBtn = document.getElementById('payBtn');
+const inventoryList = document.getElementById('inventoryList');
+const sellerCount = document.getElementById('sellerCount');
+const openAddProductBtn = document.getElementById('openAddProduct');
+const panelDynamic = document.getElementById('panelDynamic');
+const themeSelect = document.getElementById('themeSelect');
+const fontSizeSelect = document.getElementById('fontSizeSelect');
+const langSelect = document.getElementById('langSelect');
+const langLabel = document.getElementById('langLabel');
+const addDemoProductBtn = document.getElementById('addDemoProduct');
+const searchInput = document.getElementById('searchInput');
+const modalBack = document.getElementById('modalBack');
+const modalContent = document.getElementById('modalContent');
+const closeModal = document.getElementById('closeModal');
+const loginFull = document.getElementById('loginFull');
+const regSubmit = document.getElementById('regSubmit');
+const regCancel = document.getElementById('regCancel');
+
+/* باز/بستن پنل + کلوز ایکس */
+hamb.addEventListener('click', ()=> { sidePanel.classList.toggle('open'); });
+closePanel.addEventListener('click', ()=> { sidePanel.classList.remove('open'); });
+
+/* رندر محصولات */
+function renderProducts(list){
+  productGrid.innerHTML='';
+  list.forEach(p=>{
+    const card = document.createElement('div'); card.className='card';
+    const disc = p.discountPercent && p.discountPercent>0;
+    const effectivePrice = disc ? Math.round(p.price * (1 - p.discountPercent/100)) : p.price;
+    card.innerHTML = `
+      <img class="thumb" src="${p.img}" alt="${p.name}">
+      <div class="title">${p.name}</div>
+      <div class="desc">${p.desc}</div>
+      <div class="price-row">
+        <div>
+          ${p.oldPrice ? `<div class="old-price">${formatPrice(p.oldPrice)}</div>` : ''}
+          <div class="new-price">${formatPrice(effectivePrice)}</div>
+        </div>
+        <div style="text-align:left">
+          ${disc?`<div class="discount-badge">-${p.discountPercent}%</div>`:''}
+        </div>
+      </div>
+      <div class="small">رنگ‌ها: ${p.colors? p.colors.join(', ') : '-' } • موجودی: ${p.stock || 0}</div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="link-btn" onclick="openProduct(${p.id})">جزئیات</button>
+        <button class="btn" onclick="addToCart(${p.id})">افزودن</button>
+      </div>
+    `;
+    productGrid.appendChild(card);
+  });
+}
+function formatPrice(n){ if(!n && n!==0) return ''; return n.toLocaleString() + ' تومان'; }
+renderProducts(DB.products);
+
+/* جزئیات محصول — مودال بزرگ وسط صفحه */
+function openProduct(id){
+  const p = DB.products.find(x=>x.id===id); 
+  if(!p) return alert('محصول پیدا نشد');
+  modalContent.innerHTML = `
+    <div style="display:flex;gap:14px;flex-wrap:wrap">
+      <div style="flex:1;min-width:260px"><img src="${p.img}" style="width:100%;border-radius:8px;object-fit:cover"></div>
+      <div style="flex:1;min-width:260px">
+        <h2 style="margin:0 0 6px">${p.name}</h2>
+        <div class="small">${p.material || ''} • ${p.colors? p.colors.join(', '):''}</div>
+        <div style="margin-top:10px">${p.desc}</div>
+        <div style="margin-top:12px">
+          ${p.oldPrice? `<div class="old-price">${formatPrice(p.oldPrice)}</div>` : ''}
+          <div style="font-size:20px;font-weight:800">${formatPrice(p.discountPercent? Math.round(p.price*(1-p.discountPercent/100)) : p.price)}</div>
+        </div>
+        <div style="margin-top:10px">
+          <div class="small">موجودی: ${p.stock || 0}</div>
+          <div class="small">مدت ارسال: ${p.shipTime || '-'}</div>
+          <div class="small">نوع ارسال: ${p.shipType || '-'}</div>
+          <div class="small">فروشنده: ${p.seller || '-'}</div>
+        </div>
+        <div style="margin-top:12px;display:flex;gap:8px">
+          <button class="btn" onclick="addToCart(${p.id}); closeProductModal();">افزودن به سبد</button>
+          <button class="link-btn" onclick="closeProductModal()">بستن</button>
+        </div>
+      </div>
+    </div>
+  `;
+  modalBack.classList.add('open');
+}
+function closeProductModal(){ modalBack.classList.remove('open'); }
+
+/* سبد خرید — افزودن و حذف */
+function addToCart(pid){
+  const p = DB.products.find(x=>x.id===pid);
+  if(!p) return alert('محصول موجود نیست');
+  const existing = cart.find(c=>c.id===pid);
+  if(existing) existing.qty += 1;
+  else cart.push({id:pid,name:p.name,price: p.discountPercent? Math.round(p.price*(1-p.discountPercent/100)) : p.price, qty:1});
+  persistCart(); renderPanelCart(); alert('به سبد اضافه شد');
+}
+function removeFromCart(pid){
+  cart = cart.filter(i=>i.id!==pid);
+  persistCart(); renderPanelCart();
+}
+function persistCart(){ localStorage.setItem('ata_cart', JSON.stringify(cart)); }
+function renderPanelCart(){
+  panelCart.innerHTML = '';
+  let total = 0;
+  if(cart.length===0){ panelCart.innerHTML = '<div class="small">سبد خرید خالی است</div>'; document.getElementById('cartTotal').textContent = formatPrice(0); return; }
+  cart.forEach(item=>{
+    const div = document.createElement('div'); div.className='cart-item';
+    div.innerHTML = `<div style="display:flex;gap:8px;align-items:center"><div>${item.name} × ${item.qty}</div></div>
+                     <div style="display:flex;gap:8px;align-items:center"><div>${formatPrice(item.price * item.qty)}</div>
+                     <button class="link-btn" onclick="removeFromCart(${item.id})">حذف</button></div>`;
+    panelCart.appendChild(div);
+    total += item.price * item.qty;
+  });
+  document.getElementById('cartTotal').textContent = total.toLocaleString() + ' تومان';
+  // manual total field default
+  const manual = document.getElementById('manualTotal');
+  if(manual && !manual.value) manual.value = total;
+}
+
+/* پرداخت شبیه‌سازی */
+payBtn.addEventListener('click', ()=>{
+  if(cart.length===0) return alert('سبد خرید خالی است');
+  if(!currentUser || currentUser.type !== 'buyer'){ alert('برای پرداخت لطفا با حساب خریدار وارد شوید'); openLoginFull(); return; }
+  const manualVal = Number(document.getElementById('manualTotal').value) || 0;
+  const total = cart.reduce((s,i)=>s + i.price*i.qty, 0);
+  const payAmount = manualVal>0 ? manualVal : total;
+  // ذخیره سفارش
+  const order = { id:Date.now(), user: currentUser.phone, items: cart.slice(), total: payAmount, status:'پرداخت‌شده', created: new Date().toISOString() };
+  DB.orders.unshift(order); saveDB();
+  cart = []; persistCart(); renderPanelCart(); alert('پرداخت انجام شد — سفارش ثبت شد (نمایشی)');
+  renderInventoryForSeller();
+});
+
+/* ورود / ثبت‌نام — صفحهٔ تمام‌صفحه */
+openLoginBtn.addEventListener('click', ()=> { openLoginFull(); });
+
+function openLoginFull(){
+  loginFull.classList.add('open');
+}
+regCancel.addEventListener('click', ()=> { loginFull.classList.remove('open'); });
+
+regSubmit.addEventListener('click', ()=>{
+  const phone = document.getElementById('regPhone').value.trim();
+  const pass = document.getElementById('regPass').value;
+  const type = document.getElementById('regType').value;
+  if(!phone || !pass) return alert('همه فیلدها را پر کنید');
+  const ok = /(?=.*[a-z])(?=.*[A-Z])(?=.*\\d).{8,}/.test(pass);
+  if(!ok) return alert('رمز باید حداقل 8 کاراکتر و شامل حرف بزرگ، حرف کوچک و عدد باشد');
+  let user = DB.users.find(u=>u.phone===phone);
+  if(!user){
+    user = { id:Date.now(), phone, password:pass, type, name: (type==='seller'?'فروشنده':'خریدار') + ' '+phone.slice(-4), balance:0, address:{}, created: new Date().toISOString() };
+    DB.users.push(user); saveDB();
+  } else {
+    if(user.password !== pass) return alert('رمز اشتباه است');
+  }
+  currentUser = user; localStorage.setItem('ata_currentUser', JSON.stringify(currentUser)); syncUserToUI();
+  loginFull.classList.remove('open'); alert('ورود موفق');
+});
+
+/* sync user UI */
+function syncUserToUI(){
+  if(currentUser){
+    userNameEl.textContent = currentUser.name || currentUser.phone;
+    userTypeEl.textContent = 'نوع حساب: ' + (currentUser.type==='seller' ? 'فروشنده' : 'خریدار');
+    userBalanceEl.textContent = formatPrice(currentUser.balance || 0);
+    avatarEl.textContent = (currentUser.name || currentUser.phone)[0] || 'A';
+  } else {
+    userNameEl.textContent = 'وارد نشده';
+    userTypeEl.textContent = 'نوع حساب: مهمان';
+    userBalanceEl.textContent = '0 تومان';
+    avatarEl.textContent = 'A';
+  }
+  renderInventoryForSeller();
+}
+logoutBtn.addEventListener('click', ()=>{ currentUser=null; localStorage.removeItem('ata_currentUser'); syncUserToUI(); alert('خروج انجام شد'); });
+
+syncUserToUI();
+
+/* inventory for seller */
+function renderInventoryForSeller(){
+  inventoryList.innerHTML = '';
+  if(!currentUser || currentUser.type!=='seller'){ inventoryList.innerHTML = '<div class="small">برای دیدن این بخش باید با حساب فروشنده وارد شوید.</div>'; sellerCount.textContent = 'محصول: 0'; return; }
+  const sellerKey = currentUser.phone || currentUser.name;
+  const sellerProducts = DB.products.filter(p=>p.seller === sellerKey);
+  sellerCount.textContent = 'محصول: ' + sellerProducts.length;
+  if(sellerProducts.length===0) inventoryList.innerHTML = '<div class="small">محصولی ثبت نکرده‌اید</div>';
+  sellerProducts.forEach(p=>{
+    const div = document.createElement('div'); div.className='inventory-item';
+    div.innerHTML = `<img src="${p.img}"><div style="flex:1"><div style="font-weight:700">${p.name}</div><div class="small">${p.desc}</div></div>
+      <div style="display:flex;flex-direction:column;gap:6px">
+        <button class="link-btn" onclick='openEditDiscount(${p.id})'>تخفیف</button>
+        <button class="link-btn" onclick='removeProduct(${p.id})'>حذف</button>
+      </div>
+    `;
+    inventoryList.appendChild(div);
+  });
+}
+
+/* تخفیف و حذف */
+function openEditDiscount(pid){
+  const p = DB.products.find(x=>x.id===pid); if(!p) return;
+  panelDynamic.innerHTML = `
+    <div class="panel-section">
+      <div style="font-weight:700">اعمال تخفیف برای ${p.name}</div>
+      <label>نوع تخفیف</label>
+      <select id="discType"><option value="percent">درصدی</option><option value="fixed">قیمت ثابت</option></select>
+      <label>میزان (عدد)</label>
+      <input id="discValue" placeholder="مثلاً 20 برای درصد یا 20000 برای تومان">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" id="applyDiscBtn">اعمال</button>
+        <button class="link-btn" id="cancelDiscBtn">لغو</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('cancelDiscBtn').addEventListener('click', ()=> panelDynamic.innerHTML='');
+  document.getElementById('applyDiscBtn').addEventListener('click', ()=>{
+    const t = document.getElementById('discType').value;
+    const v = Number(document.getElementById('discValue').value) || 0;
+    if(t==='percent'){ p.discountPercent = v; }
+    else { // fixed price => set price and compute percent
+      if(v<=0) { p.discountPercent = 0; }
+      else { p.oldPrice = p.price; p.price = v; p.discountPercent = Math.round((1 - (v / p.oldPrice)) * 100); }
+    }
+    saveDB(); renderProducts(DB.products); renderInventoryForSeller(); panelDynamic.innerHTML=''; alert('تخفیف اعمال شد');
+  });
+}
+function removeProduct(id){
+  if(!confirm('آیا از حذف محصول مطمئنید؟')) return;
+  DB.products = DB.products.filter(p=>p.id!==id); saveDB(); renderProducts(DB.products); renderInventoryForSeller();
+}
+
+/* افزودن محصول توسط فروشنده */
+openAddProductBtn.addEventListener('click', ()=>{
+  if(!currentUser || currentUser.type!=='seller') { alert('برای افزودن کالا باید با حساب فروشنده وارد شوید'); openLoginFull(); return; }
+  panelDynamic.innerHTML = `
+    <div class="panel-section">
+      <div style="font-weight:700">افزودن کالا</div>
+      <label>نام کالا</label><input id="pname">
+      <label>توضیح کوتاه</label><input id="pdesc">
+      <label>آدرس تصویر (URL)</label><input id="pimg" placeholder="اگر خالی بماند تصویر پیش‌فرض استفاده می‌شود">
+      <div class="row">
+        <div class="col"><label>قیمت (تومان)</label><input id="pprice" type="number"></div>
+        <div class="col"><label>قیمت قبلی (اختیاری)</label><input id="pold" type="number"></div>
+      </div>
+      <label>تعداد موجودی</label><input id="pstock" type="number" value="1">
+      <label>رنگ‌ها (با کاما جدا کنید)</label><input id="pcolors">
+      <label>جنس</label><input id="pmaterial">
+      <label>مدت ارسال</label><input id="pship">
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" id="saveProductBtn">ثبت کالا</button>
+        <button class="link-btn" id="cancelAddProd">لغو</button>
+      </div>
+    </div>
+  `;
+  document.getElementById('cancelAddProd').addEventListener('click', ()=> panelDynamic.innerHTML='');
+  document.getElementById('saveProductBtn').addEventListener('click', ()=>{
+    const name = document.getElementById('pname').value.trim() || 'بدون نام';
+    const desc = document.getElementById('pdesc').value.trim();
+    const img = document.getElementById('pimg').value.trim() || 'https://via.placeholder.com/800x600?text=تصویر';
+    const price = Number(document.getElementById('pprice').value) || 0;
+    const oldPrice = Number(document.getElementById('pold').value) || null;
+    const stock = Number(document.getElementById('pstock').value) || 0;
+    const colors = (document.getElementById('pcolors').value||'').split(',').map(s=>s.trim()).filter(Boolean);
+    const material = document.getElementById('pmaterial').value||'';
+    const ship = document.getElementById('pship').value||'';
+    const id = Date.now();
+    const sellerKey = currentUser.phone || currentUser.name;
+    DB.products.unshift({id,name,desc,price,oldPrice,discountPercent:0,colors,material,stock,shipTime:ship,shipType:'',img,seller:sellerKey});
+    saveDB(); renderProducts(DB.products); renderInventoryForSeller(); panelDynamic.innerHTML=''; alert('کالا ثبت شد');
+  });
+});
+
+/* تنظیمات تم/فونت/زبان */
+themeSelect.addEventListener('change', ()=>{
+  const v = themeSelect.value;
+  if(v === 'dark') document.documentElement.setAttribute('data-theme','dark');
+  else if(v === 'white') document.documentElement.setAttribute('data-theme','white');
+  else document.documentElement.removeAttribute('data-theme');
+  DB.settings.theme = v; saveDB();
+});
+fontSizeSelect.addEventListener('change', ()=> {
+  document.documentElement.style.fontSize = fontSizeSelect.value;
+  DB.settings.fontSize = fontSizeSelect.value; saveDB();
+});
+
+/* زبان: سوئیچ متون کلیدی */
+const DICT = {
+  en:{
+    search:'Search...',
+    addSample:'Add sample',
+    login:'Login / Sign',
+    settings:'Settings',
+    seller:'Seller',
+    pay:'Pay'
+  },
+  fa:{
+    search:'جستجو...',
+    addSample:'افزودن نمونه',
+    login:'ورود / ثبت‌نام',
+    settings:'تنظیمات',
+    seller:'فروشنده',
+    pay:'پرداخت'
+  }
+};
+function applyLanguage(){
+  const v = DB.settings.lang || 'fa';
+  if(v === 'en'){
+    searchInput.placeholder = DICT.en.search;
+    addDemoProductBtn.textContent = DICT.en.addSample;
+    openLoginBtn.textContent = DICT.en.login;
+    document.getElementById('settingsTitle').textContent = DICT.en.settings;
+    document.getElementById('sellerTitle').textContent = DICT.en.seller;
+    payBtn.textContent = DICT.en.pay;
+    langLabel.textContent = 'EN';
+  } else {
+    searchInput.placeholder = DICT.fa.search;
+    addDemoProductBtn.textContent = DICT.fa.addSample;
+    openLoginBtn.textContent = DICT.fa.login;
+    document.getElementById('settingsTitle').textContent = DICT.fa.settings;
+    document.getElementById('sellerTitle').textContent = DICT.fa.seller;
+    payBtn.textContent = DICT.fa.pay;
+    langLabel.textContent = 'فا';
+  }
+}
+langSelect.addEventListener('change', ()=>{
+  DB.settings.lang = langSelect.value; saveDB(); applyLanguage();
+});
+(function applySavedSettings(){
+  if(DB.settings.theme){ themeSelect.value = DB.settings.theme; themeSelect.dispatchEvent(new Event('change')); }
+  if(DB.settings.fontSize){ fontSizeSelect.value = DB.settings.fontSize; fontSizeSelect.dispatchEvent(new Event('change')); document.documentElement.style.fontSize = DB.settings.fontSize; }
+  if(DB.settings.lang){ langSelect.value = DB.settings.lang; applyLanguage(); }
+})();
+
+/* افزودن نمونه و جستجو */
+addDemoProductBtn.addEventListener('click', ()=>{
+  const id = Date.now();
+  DB.products.unshift({id,name:'محصول جدید',desc:'توضیح',price:99000,oldPrice:120000,discountPercent:0,colors:['مشکی'],material:'کتان',stock:5,shipTime:'3-5 روز',shipType:'پیشتاز',img:'https://via.placeholder.com/800x600?text=NEW',seller:'admin'});
+  saveDB(); renderProducts(DB.products);
+});
+searchInput.addEventListener('input', ()=> {
+  const q = searchInput.value.trim().toLowerCase();
+  if(!q) renderProducts(DB.products);
+  else renderProducts(DB.products.filter(p=> (p.name + ' ' + (p.desc||'')).toLowerCase().includes(q)));
+});
+
+/* modal close handlers */
+closeModal.addEventListener('click', closeProductModal);
+modalBack.addEventListener('click', (e)=>{ if(e.target === modalBack) closeProductModal(); });
+
+/* اولیه */
+renderInventoryForSeller();
+renderPanelCart();
+syncUserToUI();
+</script>
+</body>
+</html>
